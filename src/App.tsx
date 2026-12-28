@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { downloadBudgetWorkbook } from './exportBudget'
 import { CategoryChart } from './components/CategoryChart'
 import { ConfirmDialog } from './components/ConfirmDialog'
 import { GoalSheet } from './components/GoalSheet'
@@ -24,11 +25,29 @@ export default function App() {
   const budget = useBudget()
   const [view, setView] = useState<ViewId>('overview')
   const [sheet, setSheet] = useState<SheetState>(null)
+  const [exporting, setExporting] = useState(false)
 
   const recentTransactions = useMemo(() => budget.visibleTransactions, [budget.visibleTransactions])
 
   function closeSheet() {
     setSheet(null)
+  }
+
+  function handleExport() {
+    setExporting(true)
+    try {
+      downloadBudgetWorkbook({
+        monthFilter: budget.monthFilter,
+        transactions: budget.visibleTransactions,
+        goals: budget.state.goals,
+        income: budget.totals.income,
+        expense: budget.totals.expense,
+        balance: budget.totals.balance,
+        expensesByCategory: budget.expensesByCategory,
+      })
+    } finally {
+      window.setTimeout(() => setExporting(false), 400)
+    }
   }
 
   return (
@@ -65,7 +84,12 @@ export default function App() {
         </div>
       </header>
 
-      <MonthSelector value={budget.monthFilter} onChange={budget.setMonthFilter} />
+      <MonthSelector
+        value={budget.monthFilter}
+        onChange={budget.setMonthFilter}
+        onExport={handleExport}
+        exporting={exporting}
+      />
 
       <nav className="desktop-tabs" aria-label="เมนูหลัก">
         {(

@@ -207,7 +207,17 @@ p {
 .seg,
 .filters {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
+}
+
+.export-btn {
+  white-space: nowrap;
+}
+
+.export-btn:disabled {
+  opacity: 0.7;
+  cursor: wait;
 }
 
 .chip,
