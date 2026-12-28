@@ -1,8 +1,10 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { downloadBudgetWorkbook } from './exportBudget'
+import { ImportError, parseBudgetWorkbook, type ParsedBudgetImport } from './importBudget'
 import { CategoryChart } from './components/CategoryChart'
 import { ConfirmDialog } from './components/ConfirmDialog'
 import { GoalSheet } from './components/GoalSheet'
+import { ImportDialog } from './components/ImportDialog'
 import { IconHome, IconList, IconMoon, IconPlus, IconSun, IconTarget, IconWallet } from './components/Icons'
 import { MonthSelector } from './components/MonthSelector'
 import { OverviewCards } from './components/OverviewCards'
@@ -26,11 +28,57 @@ export default function App() {
   const [view, setView] = useState<ViewId>('overview')
   const [sheet, setSheet] = useState<SheetState>(null)
   const [exporting, setExporting] = useState(false)
+  const [importing, setImporting] = useState(false)
+  const [pendingImport, setPendingImport] = useState<ParsedBudgetImport | null>(null)
+  const [notice, setNotice] = useState<{ tone: 'ok' | 'error'; text: string } | null>(null)
+  const fileInputRef = useRef<HTMLInputElement>(null)
 
   const recentTransactions = useMemo(() => budget.visibleTransactions, [budget.visibleTransactions])
 
   function closeSheet() {
     setSheet(null)
+  }
+
+  function showNotice(tone: 'ok' | 'error', text: string) {
+    setNotice({ tone, text })
+    window.setTimeout(() => {
+      setNotice((current) => (current?.text === text ? null : current))
+    }, 4200)
+  }
+
+  async function handleImportFile(file: File | undefined) {
+    if (!file) return
+    setImporting(true)
+    try {
+      const parsed = await parseBudgetWorkbook(file)
+      setPendingImport(parsed)
+    } catch (error) {
+      const message = error instanceof ImportError ? error.message : 'อ่านไฟล์ไม่สำเร็จ กรุณาเลือกไฟล์ .xlsx ที่ถูกต้อง'
+      showNotice('error', message)
+    } finally {
+      setImporting(false)
+      if (fileInputRef.current) fileInputRef.current.value = ''
+    }
+  }
+
+  function applyPendingImport(mode: 'merge' | 'replace') {
+    if (!pendingImport) return
+    const result = budget.applyImport(mode, pendingImport)
+    setPendingImport(null)
+    if (mode === 'replace') {
+      showNotice(
+        'ok',
+        `แทนที่ข้อมูลแล้ว: รายการ ${result.addedTransactions} รายการ เป้าหมาย ${result.addedGoals} รายการ`,
+      )
+      return
+    }
+    const skipped = result.skippedTransactions + result.skippedGoals
+    showNotice(
+      'ok',
+      skipped > 0
+        ? `รวมข้อมูลแล้ว: เพิ่มรายการ ${result.addedTransactions} รายการ เป้าหมาย ${result.addedGoals} รายการ ข้ามรายการซ้ำ ${skipped} รายการ`
+        : `รวมข้อมูลแล้ว: เพิ่มรายการ ${result.addedTransactions} รายการ เป้าหมาย ${result.addedGoals} รายการ`,
+    )
   }
 
   function handleExport() {
@@ -84,12 +132,31 @@ export default function App() {
         </div>
       </header>
 
+      <input
+        ref={fileInputRef}
+        className="sr-only"
+        type="file"
+        accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        data-testid="import-file"
+        onChange={(event) => {
+          void handleImportFile(event.target.files?.[0])
+        }}
+      />
+
       <MonthSelector
         value={budget.monthFilter}
         onChange={budget.setMonthFilter}
         onExport={handleExport}
+        onImport={() => fileInputRef.current?.click()}
         exporting={exporting}
+        importing={importing}
       />
+
+      {notice ? (
+        <div className={`notice ${notice.tone === 'error' ? 'is-error' : 'is-ok'}`} role="status" data-testid="import-notice">
+          {notice.text}
+        </div>
+      ) : null}
 
       <nav className="desktop-tabs" aria-label="เมนูหลัก">
         {(
@@ -249,6 +316,15 @@ export default function App() {
             budget.deleteTransaction(sheet.transaction.id)
             closeSheet()
           }}
+        />
+      ) : null}
+
+      {pendingImport ? (
+        <ImportDialog
+          parsed={pendingImport}
+          onCancel={() => setPendingImport(null)}
+          onMerge={() => applyPendingImport('merge')}
+          onReplace={() => applyPendingImport('replace')}
         />
       ) : null}
 

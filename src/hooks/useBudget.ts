@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createId, currentMonth, isInMonth } from '../format'
+import { goalKey, transactionKey } from '../importBudget'
 import { loadState, saveState } from '../storage'
 import type {
   AppState,
@@ -12,6 +13,11 @@ import type {
 
 export function useBudget() {
   const [state, setState] = useState<AppState>(() => loadState())
+  const stateRef = useRef(state)
+
+  useEffect(() => {
+    stateRef.current = state
+  }, [state])
   const [monthFilter, setMonthFilter] = useState<MonthFilter>(() => {
     const current = currentMonth()
     return { mode: 'month', year: current.year, month: current.month }
@@ -93,6 +99,63 @@ export function useBudget() {
     }))
   }, [])
 
+  const applyImport = useCallback(
+    (
+      mode: 'merge' | 'replace',
+      incoming: { transactions: Transaction[]; goals: SavingsGoal[]; hasTransactionsSheet: boolean; hasGoalsSheet: boolean },
+    ) => {
+      const prev = stateRef.current
+      let addedTransactions = 0
+      let skippedTransactions = 0
+      let addedGoals = 0
+      let skippedGoals = 0
+      let next = prev
+
+      if (mode === 'replace') {
+        addedTransactions = incoming.hasTransactionsSheet ? incoming.transactions.length : 0
+        addedGoals = incoming.hasGoalsSheet ? incoming.goals.length : 0
+        next = {
+          ...prev,
+          transactions: incoming.hasTransactionsSheet ? incoming.transactions : prev.transactions,
+          goals: incoming.hasGoalsSheet ? incoming.goals : prev.goals,
+        }
+      } else {
+        const seenTransactions = new Set(prev.transactions.map(transactionKey))
+        const nextTransactions = [...prev.transactions]
+        for (const item of incoming.transactions) {
+          const key = transactionKey(item)
+          if (seenTransactions.has(key)) {
+            skippedTransactions += 1
+            continue
+          }
+          seenTransactions.add(key)
+          nextTransactions.push(item)
+          addedTransactions += 1
+        }
+
+        const seenGoals = new Set(prev.goals.map(goalKey))
+        const nextGoals = [...prev.goals]
+        for (const item of incoming.goals) {
+          const key = goalKey(item)
+          if (seenGoals.has(key)) {
+            skippedGoals += 1
+            continue
+          }
+          seenGoals.add(key)
+          nextGoals.push(item)
+          addedGoals += 1
+        }
+
+        next = { ...prev, transactions: nextTransactions, goals: nextGoals }
+      }
+
+      stateRef.current = next
+      setState(next)
+      return { addedTransactions, skippedTransactions, addedGoals, skippedGoals }
+    },
+    [],
+  )
+
   const addToGoal = useCallback((id: string, amount: number) => {
     setState((prev) => ({
       ...prev,
@@ -128,6 +191,7 @@ export function useBudget() {
     updateGoal,
     deleteGoal,
     addToGoal,
+    applyImport,
   }
 }
 

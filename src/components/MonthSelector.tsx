@@ -1,15 +1,24 @@
 import { currentMonth, formatMonthLabel, shiftMonth } from '../format'
 import type { MonthFilter } from '../types'
-import { IconChevron, IconDownload } from './Icons'
+import { IconChevron, IconDownload, IconUpload } from './Icons'
 
 type Props = {
   value: MonthFilter
   onChange: (next: MonthFilter) => void
   onExport: () => void
+  onImport: () => void
   exporting?: boolean
+  importing?: boolean
 }
 
-export function MonthSelector({ value, onChange, onExport, exporting = false }: Props) {
+export function MonthSelector({
+  value,
+  onChange,
+  onExport,
+  onImport,
+  exporting = false,
+  importing = false,
+}: Props) {
   const current = currentMonth()
   const viewing = value.mode === 'month' ? value : current
   const isThisMonth = value.mode === 'month' && value.year === current.year && value.month === current.month
@@ -49,16 +58,28 @@ export function MonthSelector({ value, onChange, onExport, exporting = false }: 
         >
           ทั้งหมด
         </button>
-        <button
-          type="button"
-          className="btn small export-btn"
-          onClick={onExport}
-          disabled={exporting}
-          data-testid="export-xlsx"
-        >
-          <IconDownload size={15} />
-          {exporting ? 'กำลังส่งออก...' : 'ส่งออก .xlsx'}
-        </button>
+        <div className="file-actions">
+          <button
+            type="button"
+            className="btn small export-btn"
+            onClick={onImport}
+            disabled={importing}
+            data-testid="import-xlsx"
+          >
+            <IconUpload size={15} />
+            {importing ? 'กำลังอ่านไฟล์...' : 'นำเข้า .xlsx'}
+          </button>
+          <button
+            type="button"
+            className="btn small export-btn"
+            onClick={onExport}
+            disabled={exporting}
+            data-testid="export-xlsx"
+          >
+            <IconDownload size={15} />
+            {exporting ? 'กำลังส่งออก...' : 'ส่งออก .xlsx'}
+          </button>
+        </div>
       </div>
     </div>
   )

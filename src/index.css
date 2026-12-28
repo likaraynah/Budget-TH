@@ -211,6 +211,12 @@ p {
   gap: 8px;
 }
 
+.file-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: nowrap;
+}
+
 .export-btn {
   white-space: nowrap;
 }
@@ -218,6 +224,35 @@ p {
 .export-btn:disabled {
   opacity: 0.7;
   cursor: wait;
+}
+
+.notice {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  font-weight: 600;
+}
+
+.notice.is-ok {
+  background: var(--income-soft);
+  color: var(--income);
+  border-color: transparent;
+}
+
+.notice.is-error {
+  background: var(--expense-soft);
+  color: var(--expense);
+  border-color: transparent;
+}
+
+.import-actions {
+  display: grid;
+  gap: 8px;
+}
+
+.import-dialog .muted {
+  margin-top: -6px;
 }
 
 .chip,
@@ -890,6 +925,20 @@ p {
 
   .sheet {
     border-radius: 20px;
+  }
+}
+
+@media (max-width: 859px) {
+  .month-actions {
+    width: 100%;
+  }
+
+  .file-actions {
+    width: 100%;
+  }
+
+  .file-actions .btn {
+    flex: 1;
   }
 }
 
