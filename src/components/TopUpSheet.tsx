@@ -35,6 +35,7 @@ export function TopUpSheet({ goal, onClose, onSave }: Props) {
   return (
     <div className="overlay" role="presentation" onClick={onClose}>
       <form className="sheet" onClick={(event) => event.stopPropagation()} onSubmit={submit} data-testid="topup-sheet">
+        <div className="sheet-handle" aria-hidden="true" />
         <div className="sheet-head">
           <h2>ออมเพิ่ม</h2>
           <button type="button" className="icon-btn" onClick={onClose} aria-label="ปิด">
@@ -51,7 +52,10 @@ export function TopUpSheet({ goal, onClose, onSave }: Props) {
             <input
               inputMode="decimal"
               value={amount}
-              onChange={(event) => setAmount(event.target.value)}
+              onChange={(event) => {
+                setAmount(event.target.value)
+                if (error) setError('')
+              }}
               placeholder="0"
               autoFocus
               data-testid="topup-amount"

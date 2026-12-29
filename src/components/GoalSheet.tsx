@@ -67,6 +67,7 @@ export function GoalSheet({ initial, onClose, onSave }: Props) {
   return (
     <div className="overlay" role="presentation" onClick={onClose}>
       <form className="sheet" onClick={(event) => event.stopPropagation()} onSubmit={submit} data-testid="goal-sheet">
+        <div className="sheet-handle" aria-hidden="true" />
         <div className="sheet-head">
           <h2>{initial ? 'แก้ไขเป้าหมาย' : 'เพิ่มเป้าหมายการออม'}</h2>
           <button type="button" className="icon-btn" onClick={onClose} aria-label="ปิด">
@@ -78,7 +79,10 @@ export function GoalSheet({ initial, onClose, onSave }: Props) {
           <span>ชื่อเป้าหมาย</span>
           <input
             value={draft.name}
-            onChange={(event) => setDraft((prev) => ({ ...prev, name: event.target.value }))}
+            onChange={(event) => {
+              setDraft((prev) => ({ ...prev, name: event.target.value }))
+              if (error) setError('')
+            }}
             placeholder="เช่น กองทุนฉุกเฉิน"
             autoFocus
             data-testid="goal-name"
@@ -92,7 +96,10 @@ export function GoalSheet({ initial, onClose, onSave }: Props) {
             <input
               inputMode="decimal"
               value={draft.targetAmount}
-              onChange={(event) => setDraft((prev) => ({ ...prev, targetAmount: event.target.value }))}
+              onChange={(event) => {
+                setDraft((prev) => ({ ...prev, targetAmount: event.target.value }))
+                if (error) setError('')
+              }}
               placeholder="0"
               data-testid="goal-target"
             />
@@ -106,7 +113,10 @@ export function GoalSheet({ initial, onClose, onSave }: Props) {
             <input
               inputMode="decimal"
               value={draft.currentAmount}
-              onChange={(event) => setDraft((prev) => ({ ...prev, currentAmount: event.target.value }))}
+              onChange={(event) => {
+                setDraft((prev) => ({ ...prev, currentAmount: event.target.value }))
+                if (error) setError('')
+              }}
               placeholder="0"
               data-testid="goal-current"
             />

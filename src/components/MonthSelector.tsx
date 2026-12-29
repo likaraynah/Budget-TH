@@ -67,7 +67,8 @@ export function MonthSelector({
             data-testid="import-xlsx"
           >
             <IconUpload size={15} />
-            {importing ? 'กำลังอ่านไฟล์...' : 'นำเข้า .xlsx'}
+            <span className="file-label">{importing ? 'กำลังอ่าน...' : 'นำเข้า'}</span>
+            <span className="file-ext">.xlsx</span>
           </button>
           <button
             type="button"
@@ -77,7 +78,8 @@ export function MonthSelector({
             data-testid="export-xlsx"
           >
             <IconDownload size={15} />
-            {exporting ? 'กำลังส่งออก...' : 'ส่งออก .xlsx'}
+            <span className="file-label">{exporting ? 'กำลังส่งออก...' : 'ส่งออก'}</span>
+            <span className="file-ext">.xlsx</span>
           </button>
         </div>
       </div>

@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <a href="https://likaraynah.github.io/Budget-TH/"><img src="assets/screenshot.png" width="880" alt="หน้า Budget-TH ภาพรวม: ยอดคงเหลือ รายรับ รายจ่าย กราฟวงแหวนรายจ่ายตามหมวดหมู่ และเป้าหมายการออม"></a>
+  <a href="https://likaraynah.github.io/Budget-TH/"><img src="assets/screenshot.png" width="880" alt="หน้า Budget-TH ภาพรวม: ยอดคงเหลือ รายรับ รายจ่าย ยอดออม กราฟรายจ่ายตามหมวดหมู่ และเป้าหมายการออม"></a>
 </p>
 
 <p align="center">

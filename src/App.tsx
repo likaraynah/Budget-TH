@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { downloadBudgetWorkbook } from './exportBudget'
 import { ImportError, parseBudgetWorkbook, type ParsedBudgetImport } from './importBudget'
 import { CategoryChart } from './components/CategoryChart'
@@ -26,6 +26,10 @@ type SheetState =
 export default function App() {
   const budget = useBudget()
   const [view, setView] = useState<ViewId>('overview')
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' })
+  }, [view])
   const [sheet, setSheet] = useState<SheetState>(null)
   const [exporting, setExporting] = useState(false)
   const [importing, setImporting] = useState(false)
@@ -34,6 +38,17 @@ export default function App() {
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   const recentTransactions = useMemo(() => budget.visibleTransactions, [budget.visibleTransactions])
+  const savingsTotals = useMemo(() => {
+    return budget.state.goals.reduce(
+      (acc, goal) => {
+        acc.saved += goal.currentAmount
+        acc.target += goal.targetAmount
+        acc.progressSaved += Math.min(goal.currentAmount, goal.targetAmount)
+        return acc
+      },
+      { saved: 0, target: 0, progressSaved: 0 },
+    )
+  }, [budget.state.goals])
 
   function closeSheet() {
     setSheet(null)
@@ -97,6 +112,17 @@ export default function App() {
       window.setTimeout(() => setExporting(false), 400)
     }
   }
+
+  const overviewCards = (
+    <OverviewCards
+      balance={budget.totals.balance}
+      income={budget.totals.income}
+      expense={budget.totals.expense}
+      saved={savingsTotals.saved}
+      progressSaved={savingsTotals.progressSaved}
+      savingsTarget={savingsTotals.target}
+    />
+  )
 
   return (
     <div className="app-shell">
@@ -181,11 +207,7 @@ export default function App() {
       <main className="content">
         {view === 'overview' ? (
           <div className="stack">
-            <OverviewCards
-              balance={budget.totals.balance}
-              income={budget.totals.income}
-              expense={budget.totals.expense}
-            />
+            {overviewCards}
             <div className="overview-grid">
               <CategoryChart slices={budget.expensesByCategory} total={budget.totals.expense} />
               <SavingsGoals
@@ -199,6 +221,7 @@ export default function App() {
             <TransactionList
               transactions={recentTransactions}
               compact
+              onAdd={() => setSheet({ kind: 'transaction' })}
               onEdit={(transaction) => setSheet({ kind: 'transaction', transaction })}
               onDelete={(transaction) => setSheet({ kind: 'delete-tx', transaction })}
             />
@@ -207,13 +230,10 @@ export default function App() {
 
         {view === 'transactions' ? (
           <div className="stack">
-            <OverviewCards
-              balance={budget.totals.balance}
-              income={budget.totals.income}
-              expense={budget.totals.expense}
-            />
+            {overviewCards}
             <TransactionList
               transactions={budget.visibleTransactions}
+              onAdd={() => setSheet({ kind: 'transaction' })}
               onEdit={(transaction) => setSheet({ kind: 'transaction', transaction })}
               onDelete={(transaction) => setSheet({ kind: 'delete-tx', transaction })}
             />
@@ -230,17 +250,6 @@ export default function App() {
           />
         ) : null}
       </main>
-
-      <button
-        type="button"
-        className="fab"
-        onClick={() => setSheet({ kind: 'transaction' })}
-        data-testid="add-transaction"
-        aria-label="เพิ่มรายการ"
-      >
-        <IconPlus />
-        <span>เพิ่มรายการ</span>
-      </button>
 
       <nav className="bottom-nav" aria-label="เมนูมือถือ">
         <button
@@ -260,6 +269,16 @@ export default function App() {
         >
           <IconList />
           รายการ
+        </button>
+        <button
+          type="button"
+          className="fab"
+          onClick={() => setSheet({ kind: 'transaction' })}
+          data-testid="add-transaction"
+          aria-label="เพิ่มรายการ"
+        >
+          <IconPlus />
+          <span>เพิ่ม</span>
         </button>
         <button
           type="button"
