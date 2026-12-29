@@ -14,7 +14,10 @@ export function SavingsGoals({ goals, onAdd, onEdit, onDelete, onTopUp }: Props)
   return (
     <section className="panel" data-testid="savings-goals">
       <div className="panel-head">
-        <h2>เป้าหมายการออม</h2>
+        <div>
+          <p className="panel-kicker">เป้าหมาย</p>
+          <h2>เป้าหมายการออม</h2>
+        </div>
         <button type="button" className="btn small" onClick={onAdd} data-testid="goal-add">
           <IconPlus size={16} />
           เพิ่มเป้าหมาย
@@ -23,8 +26,13 @@ export function SavingsGoals({ goals, onAdd, onEdit, onDelete, onTopUp }: Props)
 
       {goals.length === 0 ? (
         <div className="empty-state" data-testid="goals-empty">
+          <div className="empty-orb" aria-hidden="true" />
           <p>ยังไม่มีเป้าหมายการออม</p>
           <span>ตั้งเป้าแล้วติดตามความคืบหน้าได้ทันที</span>
+          <button type="button" className="btn primary" onClick={onAdd}>
+            <IconPlus size={16} />
+            เพิ่มเป้าหมาย
+          </button>
         </div>
       ) : (
         <div className="goal-list">

@@ -78,6 +78,7 @@ export function TransactionSheet({ initial, onClose, onSave }: Props) {
         onSubmit={submit}
         data-testid="transaction-sheet"
       >
+        <div className="sheet-handle" aria-hidden="true" />
         <div className="sheet-head">
           <h2>{initial ? 'แก้ไขรายการ' : 'เพิ่มรายการ'}</h2>
           <button type="button" className="icon-btn" onClick={onClose} aria-label="ปิด">
@@ -111,7 +112,10 @@ export function TransactionSheet({ initial, onClose, onSave }: Props) {
             <input
               inputMode="decimal"
               value={draft.amount}
-              onChange={(event) => setDraft((prev) => ({ ...prev, amount: event.target.value }))}
+              onChange={(event) => {
+                setDraft((prev) => ({ ...prev, amount: event.target.value }))
+                if (error) setError('')
+              }}
               placeholder="0"
               autoFocus
               data-testid="tx-amount"
@@ -142,7 +146,10 @@ export function TransactionSheet({ initial, onClose, onSave }: Props) {
           <input
             type="date"
             value={draft.date}
-            onChange={(event) => setDraft((prev) => ({ ...prev, date: event.target.value }))}
+            onChange={(event) => {
+              setDraft((prev) => ({ ...prev, date: event.target.value }))
+              if (error) setError('')
+            }}
             data-testid="tx-date"
           />
           {draft.date ? <small className="muted">{formatFullDate(draft.date)}</small> : null}

@@ -18,10 +18,12 @@ export function CategoryChart({ slices, total }: Props) {
   const geometry = useMemo(() => {
     const radius = 58
     const circumference = 2 * Math.PI * radius
+    const gap = slices.length > 1 ? 4 : 0
+    const usable = Math.max(circumference - gap * slices.length, 0)
     let offset = 0
     return slices.map((slice) => {
       const share = total > 0 ? slice.amount / total : 0
-      const length = share * circumference
+      const length = share * usable
       const item = {
         ...slice,
         share,
@@ -30,7 +32,7 @@ export function CategoryChart({ slices, total }: Props) {
         color: findCategory('expense', slice.category).color,
         label: findCategory('expense', slice.category).label,
       }
-      offset += length
+      offset += length + gap
       return item
     })
   }, [slices, total])
@@ -41,9 +43,13 @@ export function CategoryChart({ slices, total }: Props) {
     return (
       <section className="panel" data-testid="category-chart">
         <div className="panel-head">
-          <h2>การใช้จ่ายตามหมวดหมู่</h2>
+          <div>
+            <p className="panel-kicker">สัดส่วน</p>
+            <h2>การใช้จ่ายตามหมวดหมู่</h2>
+          </div>
         </div>
         <div className="empty-state compact">
+          <div className="empty-orb" aria-hidden="true" />
           <p>ยังไม่มีรายจ่ายในช่วงนี้</p>
           <span>เพิ่มรายจ่ายเพื่อดูสัดส่วนตามหมวดหมู่</span>
         </div>
@@ -54,7 +60,10 @@ export function CategoryChart({ slices, total }: Props) {
   return (
     <section className="panel" data-testid="category-chart">
       <div className="panel-head">
-        <h2>การใช้จ่ายตามหมวดหมู่</h2>
+        <div>
+          <p className="panel-kicker">สัดส่วน</p>
+          <h2>การใช้จ่ายตามหมวดหมู่</h2>
+        </div>
         <p className="muted tabular">{formatTHB(total)}</p>
       </div>
       <div className="chart-layout">
@@ -100,7 +109,12 @@ export function CategoryChart({ slices, total }: Props) {
                 data-testid={`chart-category-${slice.category}`}
               >
                 <span className="dot" style={{ background: slice.color }} />
-                <span className="rank-name">{slice.label}</span>
+                <span className="rank-copy">
+                  <span className="rank-name">{slice.label}</span>
+                  <span className="rank-bar" aria-hidden="true">
+                    <span style={{ width: `${Math.max(slice.share * 100, 4)}%`, background: slice.color }} />
+                  </span>
+                </span>
                 <span className="rank-amount tabular">{formatTHB(slice.amount)}</span>
                 <span className="rank-share tabular">{formatPercent(slice.share * 100)}</span>
               </button>
