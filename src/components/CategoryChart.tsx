@@ -18,7 +18,7 @@ export function CategoryChart({ slices, total }: Props) {
   const geometry = useMemo(() => {
     const radius = 58
     const circumference = 2 * Math.PI * radius
-    const gap = slices.length > 1 ? 4 : 0
+    const gap = slices.length > 1 ? 6 : 0
     const usable = Math.max(circumference - gap * slices.length, 0)
     let offset = 0
     return slices.map((slice) => {

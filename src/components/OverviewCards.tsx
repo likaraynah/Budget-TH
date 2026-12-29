@@ -5,13 +5,14 @@ type Props = {
   income: number
   expense: number
   saved: number
+  progressSaved: number
   savingsTarget: number
 }
 
-export function OverviewCards({ balance, income, expense, saved, savingsTarget }: Props) {
+export function OverviewCards({ balance, income, expense, saved, progressSaved, savingsTarget }: Props) {
   const balanceTone = balance > 0 ? 'positive' : balance < 0 ? 'negative' : 'neutral'
   const savingsRate = income > 0 ? Math.max(((income - expense) / income) * 100, 0) : 0
-  const goalProgress = savingsTarget > 0 ? Math.min((saved / savingsTarget) * 100, 100) : 0
+  const goalProgress = savingsTarget > 0 ? Math.min((progressSaved / savingsTarget) * 100, 100) : 0
 
   return (
     <section className="overview" aria-label="สรุปยอด">

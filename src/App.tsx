@@ -43,9 +43,10 @@ export default function App() {
       (acc, goal) => {
         acc.saved += goal.currentAmount
         acc.target += goal.targetAmount
+        acc.progressSaved += Math.min(goal.currentAmount, goal.targetAmount)
         return acc
       },
-      { saved: 0, target: 0 },
+      { saved: 0, target: 0, progressSaved: 0 },
     )
   }, [budget.state.goals])
 
@@ -118,6 +119,7 @@ export default function App() {
       income={budget.totals.income}
       expense={budget.totals.expense}
       saved={savingsTotals.saved}
+      progressSaved={savingsTotals.progressSaved}
       savingsTarget={savingsTotals.target}
     />
   )
